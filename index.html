@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>課表💦</title>
+<meta name="description" content="朝陽課表、接駁車、行事曆、出缺勤，離線可用">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#F9DFCA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="課表💦">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section class="card hero">
+    <div class="hero-top"><span id="hero-label">下一節課</span><span id="hero-date"></span></div>
+    <h1 id="hero-course">載入中…</h1>
+    <p id="hero-detail"></p>
+    <div class="row"><span id="hero-pill" class="pill"></span><button id="refresh" class="btn ghost">⟳ 更新</button></div>
+    <p id="today-events" class="muted"></p>
+  </section>
+
+  <section class="card" id="empty-state" hidden>
+    <h2>第一次使用：先取得你的課表</h2>
+    <p class="muted">這版課表是空的，不含任何人的課程。用下面任一方式建立你的課表，資料只存這台裝置。</p>
+    <div class="capture-box">
+      <h3>方法一：從朝陽學生專區抓課表（書籤）</h3>
+      <ol class="steps">
+        <li>把「抓課表」存成書籤（電腦拖到書籤列；手機按「複製書籤程式碼」，新增書籤後把網址貼上取代）。</li>
+        <li>開朝陽學生專區、自己登入，進「個人課表／課表查詢」頁，確認畫面上有你的課程。</li>
+        <li>點「抓課表」書籤，確認後跳回這裡，預覽課程再按儲存。</li>
+      </ol>
+      <p class="muted">帳號密碼只在學校網站輸入，不會經過課表💦。</p>
+      <div class="row">
+        <a id="bookmarklet-tt" class="btn" href="#" draggable="true">📌 抓課表</a>
+        <button id="copy-bookmarklet-tt" class="btn ghost">複製書籤程式碼</button>
+      </div>
+      <textarea id="bookmarklet-tt-code" readonly rows="3" aria-label="抓課表書籤程式碼"></textarea>
+      <details>
+        <summary>跳轉失敗？貼上匯入課表</summary>
+        <textarea id="paste-timetable" rows="3" placeholder="貼上抓到的課表資料 JSON"></textarea>
+        <button id="paste-import-tt" class="btn ghost">貼上匯入</button>
+      </details>
+      <p id="tt-msg" class="muted"></p>
+    </div>
+    <p class="muted">方法二：下方「編輯課程」手動新增。方法三：下方「備份」匯入 JSON。</p>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>🚌 接駁車</h2><span id="shuttle-badge" class="badge"></span></div>
+    <div class="segmented" role="tablist">
+      <button id="tab-next" class="seg active">下一班</button>
+      <button id="tab-sched" class="seg">日程表</button>
+    </div>
+    <div id="shuttle-next"></div>
+    <div id="shuttle-sched" hidden>
+      <div class="segmented small">
+        <button id="sched-weekday" class="seg">平日版</button>
+        <button id="sched-holiday" class="seg">假日版</button>
+      </div>
+      <div id="shuttle-grid"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="segmented">
+      <button id="sem-1" class="seg">第一學期</button>
+      <button id="sem-2" class="seg">第二學期</button>
+      <button id="tab-cal" class="seg">行事曆</button>
+    </div>
+    <p id="sem-summary" class="muted"></p>
+    <div id="timetable-wrap"><table id="timetable"></table></div>
+    <div id="calendar" hidden>
+      <label>查詢日期 <input type="date" id="cal-date"></label>
+      <p id="cal-result"></p>
+      <ul id="cal-list"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="sec-head"><h2>出缺勤</h2><span class="muted">自動抓取或手動輸入</span></div>
+    <div class="capture-box">
+      <h3>從朝陽學生專區抓缺曠</h3>
+      <ol class="steps">
+        <li>先把下面「抓缺曠」存成瀏覽器書籤（電腦可拖到書籤列；手機按「複製書籤程式碼」，新增書籤後把網址貼上取代）。</li>
+        <li>開朝陽學生專區、自己登入，進「缺曠紀錄查詢」頁。</li>
+        <li>點「抓缺曠」書籤，確認後會跳回課表自動匯入並計算還能缺幾節。</li>
+      </ol>
+      <p class="muted">帳號密碼只在學校網站輸入，不會經過課表。資料抓回後存這台裝置，離線也能算。</p>
+      <div class="row">
+        <a id="bookmarklet" class="btn" href="#" draggable="true">📌 抓缺曠</a>
+        <button id="copy-bookmarklet" class="btn ghost">複製書籤程式碼</button>
+      </div>
+      <textarea id="bookmarklet-code" readonly rows="3" aria-label="書籤程式碼"></textarea>
+      <details>
+        <summary>跳轉失敗？貼上匯入</summary>
+        <p class="muted">在缺曠頁點書籤後選「取消」會複製資料，回到這裡貼上：</p>
+        <textarea id="paste-attendance" rows="3" placeholder="貼上抓到的缺曠資料 JSON"></textarea>
+        <button id="paste-import" class="btn ghost">貼上匯入</button>
+      </details>
+      <p id="att-msg" class="muted"></p>
+    </div>
+    <div id="attendance"></div>
+  </section>
+
+  <section class="card">
+    <button id="edit-toggle" class="btn wide ghost">編輯課程（<span id="edit-sem"></span>）展開 ▾</button>
+    <div id="edit-body" hidden>
+      <div id="edit-list"></div>
+      <button id="add-course" class="btn wide">＋ 新增課程</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>備份</h2>
+    <p class="muted">資料存在這台裝置的瀏覽器裡。匯出備份可避免 iOS 清除快取時遺失。</p>
+    <div class="row">
+      <button id="export" class="btn">匯出備份</button>
+      <label class="btn ghost file-btn">匯入備份<input type="file" id="import" accept="application/json" hidden></label>
+      <button id="reset" class="btn ghost danger">還原預設</button>
+    </div>
+    <p id="backup-msg" class="muted"></p>
+  </section>
+  <p class="foot muted">課表💦 PWA · 離線可用 · 資料只存本機</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
